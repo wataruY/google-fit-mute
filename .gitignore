@@ -8,5 +8,6 @@ local.properties
 *.aab
 *.jks
 *.keystore
+keystore.properties
 captures/
 .DS_Store
