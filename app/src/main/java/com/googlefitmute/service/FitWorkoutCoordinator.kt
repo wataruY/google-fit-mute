@@ -50,8 +50,15 @@ object FitWorkoutCoordinator {
             val command = stateMachine.onAutoMuteDisabled()
             execute(context, repo, command)
         } else {
-            repo.lastEvent = "Enabled"
+            repo.lastEvent = "有効にしました"
         }
+    }
+
+    @Synchronized
+    fun restoreNow(context: Context) {
+        val repo = MuteStatusRepository(context)
+        stateMachine.onAutoMuteDisabled()
+        MediaVolumeController(context, repo).restore("手動復元")
     }
 
     private fun execute(

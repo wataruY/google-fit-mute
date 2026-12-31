@@ -1,10 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Google Fit Mute</string>
-    <string name="accessibility_service_description">Detects Google Fit workout screens to mute and restore media volume automatically.</string>
-    <string name="notification_service_label">Google Fit Mute Notification Monitor</string>
-    <string name="auto_mute_enabled">Auto-mute during Google Fit workouts</string>
-    <string name="open_notification_settings">Open Notification Access Settings</string>
-    <string name="open_accessibility_settings">Open Accessibility Settings</string>
-    <string name="refresh_status">Refresh Status</string>
+    <string name="app_name">Google Fit 自動ミュート</string>
+    <string name="accessibility_service_description">Google Fit のワークアウト画面を検知し、メディア音量を自動でミュート・復元します。</string>
+    <string name="notification_service_label">Google Fit 自動ミュート（通知監視）</string>
+
+    <string name="hero_ready_title">準備 OK（自動動作中）</string>
+    <string name="hero_ready_subtitle">Google Fit のワークアウト開始時に自動で消音し、終了時に元の音量へ戻します。</string>
+    <string name="hero_setup_title">初期設定が必要です</string>
+    <string name="hero_setup_subtitle">下の「かんたん初期設定」に沿って、権限をオンにしてください。</string>
+    <string name="hero_paused_title">自動ミュートを一時停止中</string>
+    <string name="hero_paused_subtitle">下のスイッチをオンにすると再び自動で動作します。</string>
+
+    <string name="switch_card_title">自動ミュートを有効にする</string>
+    <string name="switch_card_desc">オフにするとワークアウト中も音量を変更しません。ミュート中にオフにすると即座に元の音量へ戻します。</string>
+
+    <string name="setup_card_title">かんたん初期設定</string>
+    <string name="step1_title">1. 制限付き設定の許可（Android 13 以降・初回のみ）</string>
+    <string name="step1_desc">LINE などから入れた場合、次の設定画面で項目がグレーアウトします。アプリ情報の右上「︙」から「制限付き設定を許可」を押してください。</string>
+    <string name="btn_open_app_info">アプリ情報を開く</string>
+
+    <string name="step2_title">2. ユーザー補助</string>
+    <string name="step2_desc">Google Fit の通知がオフでも、画面の変化からワークアウトの開始・終了を検知します（必須・おすすめ）。</string>
+    <string name="btn_open_accessibility">ユーザー補助の設定を開く</string>
+
+    <string name="step3_title">3. 通知へのアクセス</string>
+    <string name="step3_desc">Google Fit の通知がオンの場合、画面を閉じても確実に開始・終了を検知できます（併用推奨）。</string>
+    <string name="btn_open_notification">通知へのアクセスを開く</string>
+
+    <string name="badge_enabled">設定済み</string>
+    <string name="badge_disabled">未設定</string>
+    <string name="badge_optional">併用推奨</string>
+
+    <string name="status_card_title">現在の動作状況</string>
+    <string name="status_state_muted">ミュート中（ワークアウト検知）</string>
+    <string name="status_state_idle">待機中</string>
+    <string name="status_format">状態: %1$s\n自動ミュート回数: %2$d 回\n保存中の元の音量: %3$s\n最後の動作: %4$s</string>
+    <string name="status_saved_volume_none">なし</string>
+    <string name="btn_restore_now">今すぐ音量を復元</string>
+    <string name="btn_open_help">詳しい使い方・ヘルプを見る</string>
+
+    <string name="help_title">詳しい使い方・ヘルプ</string>
+    <string name="help_about_title">このアプリの仕組み</string>
+    <string name="help_about_body">Google Fit の「一定ペースのウォーキング」などで鳴るメトロノーム音はアプリ側で個別にオフにできません。\n\nこのアプリはワークアウトの開始を検知するとメディア音量を自動で 0 にし、ワークアウトが終わってホーム画面などに戻ると元の音量へ自動で戻します。</string>
+
+    <string name="help_setup_title">初回セットアップ（Android 13 以降）</string>
+    <string name="help_setup_body">1. アプリをインストールして開きます。\n2. 「ユーザー補助の設定を開く」を一度タップし、もし「制限付き設定」で押せない場合は前の画面に戻ります。\n3. 「アプリ情報を開く」をタップします。\n4. 画面右上の「︙（メニュー）」→「制限付き設定を許可」を選び、画面ロックを認証します。\n5. もう一度「ユーザー補助の設定を開く」から「Google Fit 自動ミュート」をオンにします。\n6. 続けて「通知へのアクセスを開く」から「Google Fit 自動ミュート（通知監視）」もオンにしておくと、画面を消していても安定して動作します。</string>
+
+    <string name="help_usage_title">普段の使い方</string>
+    <string name="help_usage_body">一度設定すれば、このアプリを毎回開く必要はありません。普段どおり Google Fit でワークアウトを開始・終了するだけで自動的に動きます。\n\n一時的に自動ミュートを止めたいときは、メイン画面の「自動ミュートを有効にする」をオフにしてください。</string>
+
+    <string name="help_faq_title">うまく動かないとき（Q&amp;A）</string>
+    <string name="help_faq_body">Q. ユーザー補助や通知へのアクセスがグレーアウトして押せない\nA. LINE などから APK を直接入れたため、Android の保護機能が働いています。上の「アプリ情報を開く」→ 右上「︙」→「制限付き設定を許可」を先に実行してください。\n\nQ. ワークアウトを開始してもミュートされない\nA. メイン画面で「ユーザー補助」が「設定済み」になっているか確認してください。また Google Fit の通知がオンなら「通知へのアクセス」もオンにするとより確実です。\n\nQ. 数日経つと動かなくなる\nA. 省電力機能で常駐が止められている可能性があります。「アプリ情報を開く」→「バッテリー」→「制限なし」に変更してください。\n\nQ. 音量が 0 のまま戻らない\nA. メイン画面の「今すぐ音量を復元」ボタンを押すと、保存していた元の音量にすぐ戻せます。</string>
 </resources>
