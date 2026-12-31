@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Google Fit Mute</string>
+    <string name="accessibility_service_description">Detects Google Fit workout screens to mute and restore media volume automatically.</string>
+    <string name="notification_service_label">Google Fit Mute Notification Monitor</string>
+    <string name="auto_mute_enabled">Auto-mute during Google Fit workouts</string>
+    <string name="open_notification_settings">Open Notification Access Settings</string>
+    <string name="open_accessibility_settings">Open Accessibility Settings</string>
+    <string name="refresh_status">Refresh Status</string>
+</resources>
