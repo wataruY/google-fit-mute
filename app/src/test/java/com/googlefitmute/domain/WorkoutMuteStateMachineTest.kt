@@ -135,4 +135,73 @@ class WorkoutMuteStateMachineTest {
 
         assertEquals(AudioControlCommand.None, sm.onAutoMuteDisabled())
     }
+
+    @Test
+    fun homeScreenWithPastWorkoutTimeDoesNotOscillateOrMute() {
+        val sm = WorkoutMuteStateMachine()
+        val activeWorkout = FitScreenSnapshot(
+            packageName = GOOGLE_FIT_PACKAGE,
+            nodeTexts = listOf("一定ペースのウォーキング", "01:23", "一時停止", "停止"),
+            viewIds = emptyList(),
+        )
+        assertTrue(sm.onScreenObserved(activeWorkout, nowMs = 1_000L) is AudioControlCommand.MuteMedia)
+        assertEquals(1, sm.totalMuteCount)
+
+        val homeWithHistory = FitScreenSnapshot(
+            packageName = GOOGLE_FIT_PACKAGE,
+            nodeTexts = listOf("ホーム", "ジャーナル", "参照", "プロフィール", "一定ペースのウォーキング", "15:23"),
+            viewIds = emptyList(),
+        )
+        assertEquals(FitScreenKind.NON_WORKOUT, FitWorkoutDetector.classifyScreen(homeWithHistory))
+        assertTrue(sm.onScreenObserved(homeWithHistory, nowMs = 10_000L) is AudioControlCommand.RestoreMedia)
+        assertEquals(WorkoutSessionState.Idle, sm.state)
+
+        // Subsequent events on the exact same Home screen must never re-mute.
+        assertEquals(AudioControlCommand.None, sm.onScreenObserved(homeWithHistory, nowMs = 11_000L))
+        assertEquals(AudioControlCommand.None, sm.onScreenObserved(homeWithHistory, nowMs = 12_000L))
+        assertEquals(1, sm.totalMuteCount)
+    }
+
+    @Test
+    fun summaryOrStartScreenRestoresAndStaysIdle() {
+        val sm = WorkoutMuteStateMachine()
+        val activeWorkout = FitScreenSnapshot(
+            packageName = GOOGLE_FIT_PACKAGE,
+            nodeTexts = listOf("Paced walking", "00:30", "Pause", "Stop"),
+            viewIds = emptyList(),
+        )
+        assertTrue(sm.onScreenObserved(activeWorkout, nowMs = 1_000L) is AudioControlCommand.MuteMedia)
+
+        val summaryScreen = FitScreenSnapshot(
+            packageName = GOOGLE_FIT_PACKAGE,
+            nodeTexts = listOf("ワークアウトを保存", "一定ペースのウォーキング", "12:34", "完了"),
+            viewIds = emptyList(),
+        )
+        assertEquals(FitScreenKind.NON_WORKOUT, FitWorkoutDetector.classifyScreen(summaryScreen))
+        assertTrue(sm.onScreenObserved(summaryScreen, nowMs = 5_000L) is AudioControlCommand.RestoreMedia)
+        assertEquals(AudioControlCommand.None, sm.onScreenObserved(summaryScreen, nowMs = 6_000L))
+
+        val startScreen = FitScreenSnapshot(
+            packageName = GOOGLE_FIT_PACKAGE,
+            nodeTexts = listOf("一定ペースのウォーキング", "開始"),
+            viewIds = emptyList(),
+        )
+        assertEquals(FitScreenKind.NON_WORKOUT, FitWorkoutDetector.classifyScreen(startScreen))
+        assertEquals(AudioControlCommand.None, sm.onScreenObserved(startScreen, nowMs = 7_000L))
+    }
+
+    @Test
+    fun restoredMutedStateAfterProcessRestartRestoresOnNonWorkoutScreen() {
+        val sm = WorkoutMuteStateMachine()
+        sm.syncRestoredMutedState(isMutedByApp = true, nowMs = 1_000L)
+        assertTrue(sm.state is WorkoutSessionState.ActiveMuted)
+
+        val homeScreen = FitScreenSnapshot(
+            packageName = GOOGLE_FIT_PACKAGE,
+            nodeTexts = listOf("ホーム", "ジャーナル", "参照", "プロフィール"),
+            viewIds = emptyList(),
+        )
+        assertTrue(sm.onScreenObserved(homeScreen, nowMs = 2_000L) is AudioControlCommand.RestoreMedia)
+        assertEquals(WorkoutSessionState.Idle, sm.state)
+    }
 }

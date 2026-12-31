@@ -22,6 +22,7 @@ object FitWorkoutCoordinator {
         if (!repo.enabled) {
             return
         }
+        stateMachine.syncRestoredMutedState(repo.isMutedByApp, nowMs)
         val command = stateMachine.onNotificationsUpdated(notifications, nowMs)
         execute(context, repo, command)
     }
@@ -36,6 +37,7 @@ object FitWorkoutCoordinator {
         if (!repo.enabled) {
             return
         }
+        stateMachine.syncRestoredMutedState(repo.isMutedByApp, nowMs)
         val command = stateMachine.onScreenObserved(snapshot, nowMs)
         execute(context, repo, command)
     }

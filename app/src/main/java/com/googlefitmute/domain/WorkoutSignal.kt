@@ -22,6 +22,12 @@ enum class TriggerSource {
     ACCESSIBILITY,
 }
 
+enum class FitScreenKind {
+    ACTIVE_WORKOUT,
+    NON_WORKOUT,
+    UNKNOWN,
+}
+
 sealed interface WorkoutSessionState {
     data object Idle : WorkoutSessionState
 

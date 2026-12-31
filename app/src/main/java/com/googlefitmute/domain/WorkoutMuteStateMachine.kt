@@ -48,13 +48,25 @@ class WorkoutMuteStateMachine {
         }
     }
 
+    fun syncRestoredMutedState(isMutedByApp: Boolean, nowMs: Long) {
+        if (isMutedByApp && state is WorkoutSessionState.Idle) {
+            state = WorkoutSessionState.ActiveMuted(
+                startedAtMs = nowMs,
+                sessionCount = totalMuteCount,
+                triggerSource = TriggerSource.ACCESSIBILITY,
+                seenOngoingNotification = false,
+            )
+        }
+    }
+
     fun onScreenObserved(
         snapshot: FitScreenSnapshot,
         nowMs: Long,
     ): AudioControlCommand {
+        val screenKind = FitWorkoutDetector.classifyScreen(snapshot)
         return when (val current = state) {
             is WorkoutSessionState.Idle -> {
-                if (FitWorkoutDetector.isActiveWorkoutScreen(snapshot)) {
+                if (screenKind == FitScreenKind.ACTIVE_WORKOUT) {
                     totalMuteCount += 1
                     state = WorkoutSessionState.ActiveMuted(
                         startedAtMs = nowMs,
@@ -73,7 +85,7 @@ class WorkoutMuteStateMachine {
             is WorkoutSessionState.ActiveMuted -> {
                 if (current.seenOngoingNotification) {
                     AudioControlCommand.None
-                } else if (FitWorkoutDetector.isWorkoutEndedScreen(snapshot)) {
+                } else if (screenKind == FitScreenKind.NON_WORKOUT) {
                     state = WorkoutSessionState.Idle
                     AudioControlCommand.RestoreMedia(
                         reason = "workout ended screen detected",

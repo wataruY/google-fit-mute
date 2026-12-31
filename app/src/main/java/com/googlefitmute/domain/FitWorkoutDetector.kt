@@ -19,7 +19,6 @@ object FitWorkoutDetector {
         "一時停止",
         "再開",
         "停止",
-        "終了",
     )
 
     private val workoutContextTerms = listOf(
@@ -35,18 +34,23 @@ object FitWorkoutDetector {
         "bpm",
     )
 
-    private val homeOrSummaryTerms = listOf(
-        "home",
-        "ホーム",
-        "journal",
-        "ジャーナル",
-        "browse",
-        "参照",
-        "profile",
-        "プロフィール",
+    private val navBarGroups = listOf(
+        listOf("home", "ホーム"),
+        listOf("journal", "ジャーナル"),
+        listOf("browse", "参照"),
+        listOf("profile", "プロフィール"),
+    )
+
+    private val postOrPreWorkoutTerms = listOf(
         "workout saved",
-        "ワークアウトを保存しました",
+        "ワークアウトを保存",
         "アクティビティを保存",
+        "開始",
+        "ワークアウトを開始",
+        "start workout",
+        "削除",
+        "共有",
+        "完了",
     )
 
     fun isActiveWorkoutNotification(notification: FitNotificationSnapshot): Boolean {
@@ -65,24 +69,23 @@ object FitWorkoutDetector {
         return true
     }
 
-    fun isActiveWorkoutScreen(snapshot: FitScreenSnapshot): Boolean {
+    fun classifyScreen(snapshot: FitScreenSnapshot): FitScreenKind {
         if (snapshot.packageName != GOOGLE_FIT_PACKAGE) {
-            return false
+            return FitScreenKind.UNKNOWN
         }
         val joinedText = snapshot.nodeTexts.joinToString(separator = " ").lowercase()
+        val hasActiveControl = activeControlTerms.any { joinedText.contains(it) }
         val hasTimer = timerPattern.containsMatchIn(joinedText)
-        val hasControl = activeControlTerms.any { joinedText.contains(it) }
         val hasWorkoutContext = workoutContextTerms.any { joinedText.contains(it) }
-        return hasTimer && (hasControl || hasWorkoutContext)
-    }
+        val navBarMatches = navBarGroups.count { group -> group.any { joinedText.contains(it) } }
+        val hasNavBar = navBarMatches >= 2
+        val hasPostOrPreWorkoutMarker = postOrPreWorkoutTerms.any { joinedText.contains(it) }
 
-    fun isWorkoutEndedScreen(snapshot: FitScreenSnapshot): Boolean {
-        if (snapshot.packageName != GOOGLE_FIT_PACKAGE) {
-            return false
+        return when {
+            hasNavBar && !hasActiveControl -> FitScreenKind.NON_WORKOUT
+            hasActiveControl && (hasTimer || hasWorkoutContext) -> FitScreenKind.ACTIVE_WORKOUT
+            !hasActiveControl && hasPostOrPreWorkoutMarker -> FitScreenKind.NON_WORKOUT
+            else -> FitScreenKind.UNKNOWN
         }
-        val joinedText = snapshot.nodeTexts.joinToString(separator = " ").lowercase()
-        val hasControl = activeControlTerms.any { joinedText.contains(it) }
-        val hasHomeOrSummary = homeOrSummaryTerms.any { joinedText.contains(it) }
-        return !hasControl && hasHomeOrSummary
     }
 }
